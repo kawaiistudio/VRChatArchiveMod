@@ -73,7 +73,7 @@ jobs:
           echo "Tag ${TAG} -> version ${TAG#v}"
 
       - name: Check out the tagged tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Check out the tag itself, not the branch the dispatch happened to be started from,
           # so the version files read below are the ones the tag actually points at.

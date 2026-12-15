@@ -27,9 +27,9 @@
 
 - **The mod Kawaii Studio ships today is not built from this repository.** It runs on a newer version of
   the native engine, and that engine is closed: it comes sealed, with the Kawaii Studio app.
-- **What is open here**: the SDK to write your own modules for the shipped mod, the original C# mod
-  (`src/`), the native engine as it was in October 2026 (`cpp/`), and the Unity 6 port kit
-  (`tools/pack-port/`).
+- **What is open here**: the source of 34 feature modules of the shipped mod ([`modules/`](modules/README.md)),
+  the SDK to write your own modules, the original C# mod (`src/`), the native engine as it was in
+  October 2026 (`cpp/`), and the Unity 6 port kit (`tools/pack-port/`).
 - **The status tables below describe that open code**, as observed in October 2026 on VRChat build
   25686233. They do not describe the mod people install today.
 
@@ -67,6 +67,7 @@ in CI and how changes are verified instead.
 |---|---|---|
 | `src/` | **The original C# mod** — a BepInEx 6 IL2CPP plugin, one feature per module, driven by the companion desktop client over loopback | Loads on Unity 6; many features broken |
 | `cpp/` | **The first native engine** — a one-file BepInEx plugin (`cpp/loader`) that carries a native engine (`cpp/native`) talking to il2cpp directly | October 2026 snapshot, 35 modules; the engine shipped today is closed |
+| `modules/` | **The shipped mod's feature modules** — the source of 34 features as they are in 3.9.669: fly, ESP, radar, soundboard and the rest. To read; they build only inside the closed engine | Current (3.9.669) |
 | `cpp/native/sdk/` | **The custom-module SDK** of the shipped mod — the guide, the API header, an example, and the sources of the 35 built-in menu modules | Current (API version 2) |
 | `tools/pack-port/` | **The Unity 6 port kit** — the il2cpp export remap for build 25686233, the `VRChatStructFix` patcher source, struct-layout notes, probes and diagnostics | Working; needs automation |
 | `tools/*.py` | Offline tools that bake the chatbox art assets | Working |

@@ -1,20 +1,8 @@
 # Repository hygiene.
 #
-# This workflow deliberately does NOT build the mod, and no workflow in this repository ever will.
-# Two blockers make a runner build impossible, and both are intentional:
-#
-#   1. VRChatArchiveMod.csproj references libs/bepinex/*.dll and libs/interop/*.dll — BepInEx 6
-#      (IL2CPP) framework assemblies plus interop assemblies generated from a local VRChat install.
-#      Those are Unity's and VRChat's property, they are not redistributable, and libs/ is gitignored.
-#   2. The csproj embeds 18 files from ressources/, which is gitignored for licensing reasons. A
-#      missing EmbeddedResource is a hard MSBuild error, not a warning.
-#
-# So `dotnet build` would fail on every single run. A permanently red badge teaches a maintainer to
-# stop reading CI results, which is worse than having no CI at all. Everything below instead checks
-# the things that CAN be checked on a fresh public clone with no libs/ and no ressources/: that the
-# repository does not leak, and that its own documentation still matches its own files.
-#
-# Rule for anyone adding a step here: it must pass on a clone that has neither of those directories.
+# This repository publishes source that does not build here: the mod's feature modules are compiled into
+# a closed engine. So this workflow builds nothing. It checks what CAN be checked on a fresh public
+# clone: that the repository does not leak, and that its documentation still matches its files.
 
 name: Repository hygiene
 
@@ -210,115 +198,6 @@ jobs:
           echo "- (b) secrets scan: passed" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
       # ---------------------------------------------------------------------
-      # (c) Version consistency — WARNING ONLY, on purpose.
-      #
-      # During development the changelog legitimately leads the csproj: you write
-      # the entry for the version you are about to cut before you bump <Version>.
-      # Failing the build for that would punish the correct workflow, so this step
-      # reports and moves on. It exists to catch the opposite mistake — shipping a
-      # version bump with no changelog entry behind it.
-      # ---------------------------------------------------------------------
-      - name: Version consistency (warning only)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          ver="$(grep -oE '<Version>[^<]+</Version>' VRChatArchiveMod.csproj \
-                 | sed -e 's/<Version>//' -e 's|</Version>||' || true)"
-          ver="${ver%%$'\n'*}"
-          echo "VRChatArchiveMod.csproj <Version> = ${ver:-<none found>}"
-
-          if [ -z "$ver" ]; then
-            echo "WARNING: no <Version> element found in VRChatArchiveMod.csproj."
-          elif [ ! -f CHANGELOG.md ]; then
-            echo "WARNING: CHANGELOG.md not found, so there is nothing to compare against."
-          else
-            # The first '## ' heading whose text starts with a version number. Prose headings
-            # ("## Scope of this file") and "## [Unreleased]" are skipped by the digit requirement.
-            heading="$(grep -nE '^##[[:space:]]+\[?v?[0-9]+\.[0-9]+' CHANGELOG.md || true)"
-            heading="${heading%%$'\n'*}"
-            if [ -z "$heading" ]; then
-              echo "WARNING: CHANGELOG.md has no released version heading yet."
-            else
-              echo "Top released section  = ${heading#*:}  (CHANGELOG.md line ${heading%%:*})"
-              case "${heading#*:}" in
-                *"$ver"*)
-                  echo "OK: the top released section names $ver." ;;
-                *)
-                  echo "WARNING: the top released section does not name $ver."
-                  echo "  If you are mid-development this is expected and fine."
-                  echo "  If you are cutting $ver, add its CHANGELOG.md entry before tagging." ;;
-              esac
-            fi
-          fi
-          echo "This step never fails the job."
-
-      # ---------------------------------------------------------------------
-      # (d) Embedded resources are documented.
-      #
-      # ressources/ is gitignored, so a fresh clone cannot build until the person
-      # cloning knows which 18 files to supply and what each one is. That list
-      # lives in CONTRIBUTING.md and nowhere else, which makes it exactly the kind
-      # of documentation that rots silently: adding an <EmbeddedResource> to the
-      # csproj is a one-line change, and nothing otherwise notices that the build
-      # instructions are now wrong. This step notices.
-      # ---------------------------------------------------------------------
-      - name: Embedded resources are documented
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          # Read the resource names straight out of the csproj. The backslash is matched with the
-          # bracket expression [\] rather than an escape, so the pattern survives every layer of
-          # shell and grep quoting unchanged.
-          grep 'EmbeddedResource' VRChatArchiveMod.csproj \
-            | grep -oE 'ressources[\]+[^"]+' \
-            | sed 's/^ressources.//' \
-            | sort -u > /tmp/embedded-resources.txt
-
-          count="$(wc -l < /tmp/embedded-resources.txt | tr -d ' ')"
-          echo "VRChatArchiveMod.csproj embeds $count resource(s) from ressources/."
-
-          if [ "$count" -eq 0 ]; then
-            echo "FAILED: no <EmbeddedResource Include=\"ressources\\...\"> entries were parsed."
-            echo "Either the csproj changed shape or this step's pattern is stale. Fix whichever it is."
-            exit 1
-          fi
-
-          if [ ! -f CONTRIBUTING.md ]; then
-            echo "WARNING: CONTRIBUTING.md does not exist, so the list cannot be checked."
-            echo "Skipping. Once CONTRIBUTING.md is added this becomes a hard check."
-            echo "- (d) embedded resources: skipped, no CONTRIBUTING.md" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-            exit 0
-          fi
-
-          missing=0
-          while IFS= read -r res; do
-            [ -n "$res" ] || continue
-            if grep -qF -- "$res" CONTRIBUTING.md; then
-              echo "  documented   $res"
-            else
-              echo "  MISSING      $res"
-              missing=$((missing+1))
-            fi
-          done < /tmp/embedded-resources.txt
-
-          echo
-          if [ "$missing" -gt 0 ]; then
-            echo "FAILED: $missing of $count embedded resource(s) are not named in CONTRIBUTING.md."
-            echo
-            echo "Someone cloning this repository cannot build without knowing what those files are,"
-            echo "and ressources/ is gitignored so they cannot look. Add each name marked MISSING to"
-            echo "the embedded-resources list in CONTRIBUTING.md, with one line saying what it is and"
-            echo "where it came from, then re-run. Alternatively, if the resource was removed, delete"
-            echo "its <EmbeddedResource> line from VRChatArchiveMod.csproj."
-            echo "- (d) embedded resources: FAILED" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-            exit 1
-          fi
-          echo "PASSED: all $count embedded resource(s) are named in CONTRIBUTING.md."
-          echo "- (d) embedded resources: passed ($count documented)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-
-      # ---------------------------------------------------------------------
       # (e) Relative links and images in the docs actually resolve.
       #
       # Only relative targets are checked. External URLs are left alone on
@@ -380,46 +259,6 @@ jobs:
           fi
           echo "PASSED: $checked relative target(s) all resolve."
           echo "- (e) docs links: passed ($checked targets)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-
-      # ---------------------------------------------------------------------
-      # (f) The Python tools still parse.
-      #
-      # tools/ is the one part of this repository that a runner can genuinely
-      # execute: three standalone scripts with no dependency on libs/ or
-      # ressources/. compileall is a syntax check, not a test run — bake_badapple.py
-      # expects a video file and chatbox_probe.py expects VRChat listening on OSC,
-      # neither of which exists here.
-      # ---------------------------------------------------------------------
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Python tools compile
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          files="$(git ls-files 'tools/*.py' || true)"
-          if [ -z "$files" ]; then
-            echo "FAILED: no tracked Python files under tools/."
-            echo "If the tools were moved, update this step. If they were deleted, remove it."
-            exit 1
-          fi
-          echo "Compiling:"
-          printf '%s\n' "$files" | sed 's/^/       /'
-          echo
-
-          if python -m compileall -q tools/; then
-            echo "PASSED: $(printf '%s\n' "$files" | wc -l | tr -d ' ') file(s) compiled clean on $(python --version)."
-            echo "- (f) python tools: passed" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-          else
-            echo
-            echo "FAILED: a tool has a syntax error. The traceback above names the file and line."
-            echo "- (f) python tools: FAILED" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-            exit 1
-          fi
-
       - name: Summary
         if: always()
         shell: bash
@@ -431,9 +270,6 @@ jobs:
             echo
             echo "The repository does not leak, and its documentation still matches its files."
             echo
-            echo "It did **not** build the mod, and no workflow here ever will: the csproj needs"
-            echo "\`libs/\` (non-redistributable BepInEx and VRChat interop assemblies) and"
-            echo "\`ressources/\` (licence-restricted embedded assets), both of which are gitignored."
-            echo "A build step would fail on every run. See CONTRIBUTING.md for building locally."
+            echo "It built nothing: the modules published here are compiled into a closed engine."
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           echo "Repository hygiene run complete."

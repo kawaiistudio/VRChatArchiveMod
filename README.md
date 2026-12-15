@@ -2,37 +2,62 @@
   <img src="docs/img/logo.png" alt="Kawaii Studio" width="180">
 </p>
 
-<h1 align="center">VRChat Archive Mod</h1>
+<h1 align="center">Kawaii Studio Mod: open modules and SDK</h1>
 
-<p align="center"><em>by <a href="https://kawaiistudio.org">Kawaii Studio</a> · <a href="https://vrchatarchive.org">vrchatarchive.org</a></em></p>
+<p align="center"><em>by <a href="https://kawaiistudio.org">Kawaii Studio</a></em></p>
 
 <p align="center">
   The open side of the <strong>Kawaii Studio Mod for VRChat</strong>: the source of its feature modules,
-  the SDK to write your own, and the original C# mod.
+  and the SDK to write your own.
 </p>
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5aa0">
-  <img alt="Open source" src="https://img.shields.io/badge/open%20source-yes-8143e6">
-  <img alt="BepInEx 6 IL2CPP" src="https://img.shields.io/badge/BepInEx-6%20(IL2CPP)-512bd4">
+  <img alt="34 feature modules" src="https://img.shields.io/badge/feature%20modules-34-8143e6">
   <img alt="Custom modules: C SDK" src="https://img.shields.io/badge/custom%20modules-C%20SDK-2ea44f">
-  <img alt="Open code: October 2026 snapshot, build 25686233" src="https://img.shields.io/badge/open%20code-build%2025686233%20(Oct%202026)-f0a000">
 </p>
 
-> **Unofficial** and **local-only**. Not affiliated with VRChat Inc. Loading third-party code into VRChat may violate its Terms of Service — see [Disclaimer](#disclaimer).
+> **Unofficial.** Not affiliated with VRChat Inc. Loading third-party code into VRChat may violate its Terms of Service — see [Disclaimer](#disclaimer).
+
+<p align="center">
+  <a href="https://kawaiistudio.org/#kawaii-studio-mod"><img src="docs/img/mod-ingame.webp" alt="The mod running in VRChat: instance roster, event feed, instance log, radar and the themed QuickMenu" width="100%"></a>
+</p>
 
 ---
 
-## Where things stand (December 2026)
+## What this repository is
 
-- **The mod Kawaii Studio ships today is not built from this repository.** It runs on a native engine
-  that is closed: it comes sealed, with the Kawaii Studio app.
-- **What is open here**: the source of 34 feature modules of the shipped mod ([`modules/`](modules/README.md)),
-  the SDK to write your own modules, and the original C# mod (`src/`).
-- **The status table below describes the C# mod**, as observed in October 2026 on VRChat build 25686233.
-  It does not describe the mod people install today.
+The Kawaii Studio Mod is an in-game overlay for VRChat. It comes with the
+[Kawaii Studio app](https://kawaiistudio.org), for $5 a month, and it runs on a native engine that is
+closed.
 
-### Write your own module
+This repository is what is open about it:
+
+| Path | What it is |
+|---|---|
+| [`modules/`](modules/README.md) | **The feature modules** — the source of 34 features of the mod as they ship: fly, speeds, ESP, radar, soundboard and the rest. To read, check and learn from. |
+| [`cpp/native/sdk/`](cpp/native/sdk/GUIDE.md) | **The custom-module SDK** — the guide, the API header, a complete example, and the sources of the 35 built-in menu modules. To write your own features. |
+
+Nothing here builds the mod. The modules are compiled into the closed engine, and the SDK builds modules
+that the shipped mod loads.
+
+---
+
+## The feature modules
+
+Each module's header opens with a comment that says what it does and why it is built that way. The full
+list, one line each, is in [`modules/README.md`](modules/README.md):
+
+- **Movement and yourself** — Fly, Jetpack, speeds, Gravity, Ghost, God, Click TP, Rotation Drone, Orbit, TrueView
+- **World and objects** — Object Orbit, Elevator, Float Objects, object shows, Mark, Infinite Portal, Force Pickup and Force Grab, Udon tools
+- **What you see** — ESP, Radar, name tags, loading screens
+- **Sound and fun** — Soundboard, Bad Apple!!, Funny Fact, Hachimi Orbit
+- **With other players** — Mimic Pose, Voice Mimic, Chat Mimic, Player Grab, Player Freeze
+- **Tools** — the OSC monitor
+
+---
+
+## Write your own module
 
 A custom module is a small DLL that talks to the mod through one C header. It gets its own section in the
 Archive tab of the QuickMenu, its settings are saved with the mod's, and a module that crashes is
@@ -47,157 +72,15 @@ NEW MODULE, then BUILD).
 A module is native code with the same rights as the game: only load one you have read or built yourself.
 The SDK needs the shipped mod (API version 2, mod 3.9.667 or newer).
 
-### Contributing
-
-Issues and pull requests are welcome on the open code and on the SDK examples. Read
-[`CONTRIBUTING.md`](CONTRIBUTING.md) first: it is short, and it explains why this repository cannot build
-in CI and how changes are verified instead.
-
----
-
-**Contents** — [What is in this repository](#what-is-in-this-repository) · [Status](#status-of-the-c-mod-on-vrchat-build-25686233-unity-6) · [What is not here](#what-is-deliberately-not-in-this-repository) · [Quick start](#quick-start-for-contributors) · [The Unity 6 problem](#the-unity-6-problem-in-brief) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Credits](#credits--third-party) · [Disclaimer](#disclaimer) · [License](#license)
-
----
-
-## What is in this repository
-
-| Path | What it is | State |
-|---|---|---|
-| `src/` | **The original C# mod** — a BepInEx 6 IL2CPP plugin, one feature per module, driven by the companion desktop client over loopback | Loads on Unity 6; many features broken |
-| `modules/` | **The shipped mod's feature modules** — the source of 34 features as they are in 3.9.669: fly, ESP, radar, soundboard and the rest. To read; they build only inside the closed engine | Current (3.9.669) |
-| `cpp/native/sdk/` | **The custom-module SDK** of the shipped mod — the guide, the API header, an example, and the sources of the 35 built-in menu modules | Current (API version 2) |
-| `tools/*.py` | Offline tools that bake the chatbox art assets | Working |
-| `docs/` | [`MODULES.md`](docs/MODULES.md), the catalogue of the C# modules | — |
-
----
-
-## Status of the C# mod on VRChat build 25686233 (Unity 6)
-
-Everything below was observed in-game on this build. *Works* means verified; *broken* means verified broken, with the cause where it is known.
-
-### C# mod (`src/`)
-
-| | |
-|---|---|
-| **Loads** | Yes — `Chainloader startup complete`, every module initialises, `ErrorLog.log` stays empty, and in the same harness the game lives *longer* with the plugin than without it. Requires the `VRChatStructFix` patcher and the interop assemblies of the last Unity 2022 build, with `UpdateInteropAssemblies = false`. |
-| **Confirmed working** | The module system, configuration, logging and the client bridge (`127.0.0.1:8791`). Beyond that, treat every individual feature as **unverified on this build** until someone runs it and reports — one of the easiest ways to help. |
-| **Broken — HUD** | `UnityEngine.GUIStyle::set_fontSize` → *ICall was not resolved*. Takes down the Watchlist banners, the Instance Panels and the Active-Features HUD. This is Il2CppInterop's icall resolution, not the mod's token layer. **Highest-value fix.** |
-| **Broken — generics** | `Il2CppSystem.Collections.Generic.List<T>` and `MethodInfoStoreGeneric` throw `TypeInitializationException`. Consequences: `VRCPlayerApi.AllPlayers` is empty, `ApiContentModel<T>` getters are unreadable, Voice Mimic's Photon watch is disabled on purpose. |
-| **Broken — moved members** | `VRCPlayerApi.get_isLocal`, `get_gameObject` and `get_displayName` resolve to null, so Fly, Movement, Orbit, Self-Hide and TrueView become silently inert, and the client's Force Clone list shows no names. Replacement routes exist, in the native engine; they were never brought back to `src/`. |
-| **Broken — gone from the build** | Nameplates are GPU-instanced (no GameObject to clone → the FewTags / VaTags plates); the Box Drop serializer seam has no `Vector3` method left; `Mathf.*` and every `Component.GetComponent*` are inlined (shimmed in `src/Core`). |
-| **Refused hooks** | Six Harmony hooks are refused by `ProxyGuard` because a parameter type cannot be marshalled on this interop: `ApiAvatar.SetApiFieldsFromJson`, the Photon `ParameterDictionary` / `RaiseEventOptions` hooks, `UnityWebRequestAssetBundle.GetAssetBundle`. |
-
 ---
 
 ## What is deliberately NOT in this repository
 
-- **VRChat's binaries, BepInEx's compiled core and the generated interop assemblies** (`libs/`). They are Unity's, VRChat's and BepInEx's — not ours to redistribute. [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to produce `libs/` from your own install.
-- **The embedded media** (`ressources/`): third-party audio, images and baked frames. Listed file by file in `CONTRIBUTING.md`; supply your own, or drop the matching `<EmbeddedResource>` lines.
-- **Two features of the private build: the plaintext-cache decryptor and the Dex patcher.** They are server-gated, paid features delivered to entitled accounts at runtime. They were removed from both code bases before publication; the call sites are stubbed and marked `[open-source build]`, and nothing else depends on them. Pull requests adding them back will be closed.
-- **The native engine the mod runs on today**, its loader and the tooling that ports it to each VRChat build. They are closed. What is published of the shipped mod is the source of its feature modules (`modules/`) and its custom-module SDK (`cpp/native/sdk`).
-- **The pack itself** — the modded VRChat folder the desktop client downloads. It contains the game.
-
----
-
-## Quick start for contributors
-
-### C# mod
-
-```bash
-# 1. Supply libs/ (BepInEx 6 IL2CPP core + the interop assemblies from your modded install)
-#    and ressources/ — see CONTRIBUTING.md for the exact lists.
-# 2. Build
-dotnet build -c Release
-# 3. Deploy: copy bin/Release/VRChatArchiveMod.dll into <modded VRChat>/BepInEx/plugins/
-#    The game must be CLOSED while you copy: the DLL is locked while VRChat runs.
-```
-
-On the game side the C# mod needs BepInEx 6 IL2CPP `be.788`+ adapted to the build's renamed il2cpp exports, the `VRChatStructFix` patcher in `BepInEx/patchers/`, and `UpdateInteropAssemblies = false` in `BepInEx.cfg`. Neither the adapted loader nor the patcher is published here.
-
-### Test like we do
-
-Run the game **without** the plugin first and note how long it lives; then **with** it. That witness run is what tells a mod crash from an environment crash. Then read:
-
-- `BepInEx/ErrorLog.log` — empty means no fatal error;
-- `BepInEx/LogOutput.log` — the chainloader and, for the C# mod, its own lines;
-
-Conventions and the review standard: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security reports: [`SECURITY.md`](SECURITY.md).
-
----
-
-## The Unity 6 problem, in brief
-
-The short version:
-
-1. **BepInEx did not even start.** Unity 6 needs BepInEx `be.788` or newer, and its doorstop finds `il2cpp_init` **by name** — a name VRChat obfuscates. The fix is to rename that one string in `winhttp.dll` to the obfuscated export (it is index 0 of the export run), then repoint about 184 P/Invoke entry points in `Il2CppInterop.Runtime.dll` and `BepInEx.Unity.IL2CPP.dll` with Mono.Cecil. The canonical order comes from `il2cpp-api-functions.h` of the exact Unity version (`js6pak/libil2cpp-archive`, tag `6000.0.67`); the only gap is the seven profiler functions that release builds do not export.
-2. **Regenerating interop needs the metadata, and the metadata is encrypted** with a scheme that changed between the May and the October 2026 builds. A dead end for now: the mod runs on the previous build's interop plus `VRChatStructFix`, whose `MethodInfo.flags` offset had to be corrected (`0x4C`, not `0x4E`).
-3. **Unity 6 inlined things and VRChat renamed things.** `Mathf.*`, every `Component.GetComponent*`, `VRCPlayerApi.get_isLocal / get_gameObject / get_displayName`, the Box Drop seam, the nameplates. Each needs a replacement route, and the recurring trap is this: **what C# read as a property is often a plain field on this build** — `FindMethod("get_X")` returns null while the field `X` is right there.
-4. **The native route avoids half of it.** An engine that reads il2cpp structures at measured offsets needs neither interop nor StructFix, so a renamed member resolves to null instead of a corrupted pointer. That is why the mod moved to a native engine.
-
----
-
-## Features
-
-The complete catalogue — every C# module with a one-line description, plus the C++ module list — is in [`docs/MODULES.md`](docs/MODULES.md). In one paragraph:
-
-**Archives avatars** (unlimited local favourites grafted into VRChat's own menus, with metadata and thumbnails through the desktop client) · **puts the data where you look** (instance roster, event log and archiver console as panels on the QuickMenu's wings) · **refuses to crash** (anti-crash clamps for particle, light, cloth, PhysBone, polygon, material and shader bombs — every clamp journaled and reversible) · **local visualisation** (ESP, radar, instance panels, menu theme) · **self-only movement and fun** (fly, speed, gravity, orbit, object orbit, soundboard, *Bad Apple!!* in the chatbox and with the world's own pickups) · **Udon tools** (passive event log, per-client Udon manager, network log) · **player tags** (VRChat Archive tags, FewTags) · **dev probes** (read-only dumpers of the obfuscated UI and structures).
-
-Everything runs on your machine and changes only your view. Network traffic is limited to the desktop client on loopback and the project's own API.
-
----
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/img/mod-ingame.webp" alt="The mod running in VRChat: instance roster, event feed, instance log, radar and the themed QuickMenu">
-</p>
-
-<p align="center"><em>Everything the C# mod draws, in one instance — the <strong>PLAYERS</strong> roster and
-<strong>EVENTS</strong> feed at the left, the <strong>INSTANCE LOG</strong> and <strong>RADAR</strong> at the
-right, and the QuickMenu wearing the mod's own theme. All of it is local: nobody else in the instance
-sees any of it.</em></p>
-
-### Bad Apple!!, played with the world's own objects
-
-<p align="center">
-  <a href="https://youtu.be/gdFYaCBWtog">
-    <img src="docs/img/badapple-thumb.jpg" alt="Bad Apple!! rendered in VRChat out of the world's pickups — click to watch" width="640">
-  </a>
-</p>
-
-<p align="center"><em><strong><a href="https://youtu.be/gdFYaCBWtog">▶ BAD APPLE VRCHAT MOD</a></strong> — every loose
-object in the world becomes a pixel. The shadow art is played back frame by frame onto them, and the
-soundtrack is the <strong>clock</strong>: the picture is driven off the audio's playback position, so it cannot
-drift from the music while the networked mode waits to take ownership of the objects.</em></p>
-
----
-
-## Architecture
-
-### The C# mod (`src/`)
-
-A standard BepInEx 6 IL2CPP plugin. `VRChatArchiveModPlugin` is the entry point: on load it binds the configuration, installs the IL2CPP compatibility fixes, registers every feature module, and injects a persistent runtime driver into the scene.
-
-- **Modules.** `IModule` (an abstract class, despite the name) is the lifecycle contract every feature implements — initialise, UI-ready, per-frame `Update` / `LateUpdate` / `FixedUpdate`, `OnGUI`, scene-loaded, shutdown. `ModuleManager` is the registry and per-frame dispatcher: every callback runs inside an exception guard with rate-limited error logging, and an optional per-module stopwatch measures cost. `ModRunner` is the injected `MonoBehaviour` that pumps it.
-- **Configuration.** `ModConfig` is the single source of truth: every toggle, threshold and slider is a BepInEx `ConfigEntry`, bound and documented in one place, which is what lets the desktop client drive the whole feature surface through the bridge. `ConfigWatch` logs who changed a value, and when.
-- **IL2CPP safety.** VRChat ships an obfuscated IL2CPP runtime, so several layers sit under everything: `NativeGuard` (`VirtualQuery` before any native dereference), `FieldOffsetFix` and `NestedTypeFix` (corrections to what Il2CppInterop reads), `Il2CppDelegates` / `UiClick` (one gate in front of the crash-prone delegate bridge), and on Unity 6 the adaptation layer that keeps the mod alive on frozen interop: `MissingTypeGuard`, `TokenShiftFix`, `MemberAlign`, `ProxyGuard`, `ObfuscatedClassFinder`, `Live.UsableType`. When the runtime is unsafe a feature degrades to *unavailable* instead of taking the process down.
-- **The bridge.** `ModControlModule` polls the client's local server on `127.0.0.1:8791`, sends schema, settings, roster, events and Udon payloads, and applies queued commands on the Unity main thread.
-
----
-
-## Credits & Third-party
-
-This project stands on other people's work. Attribution and licensing notes (see also [`NOTICE`](NOTICE)):
-
-- **FewTags** by **Fewdys** — `FewTagsModule` is a close derivation of the community FewTags plate technique and fetches its tag database at runtime. Keep this attribution if you redistribute a build, and check FewTags' own licence.
-- **RuntimeUnityEditor** by **ManlyMarco** — **GPL-3.0**. `RuntimeEditorHost` can load an IL2CPP build of it from an embedded, gzipped copy that is *not* in this repository (`ressources/rue/`). A binary that embeds it must comply with the GPL-3.0; drop the two `<EmbeddedResource>` lines to remove the dependency.
-- **Mono `mcs`** — the C# compiler RuntimeUnityEditor's REPL uses, loaded the same way.
-- **BepInEx** (LGPL-2.1), **HarmonyX** (MIT), **Il2CppInterop** (LGPL-3.0) — the loader and interop foundation of the C# mod.
-- **Dobby** (Apache-2.0) — the inline-hook backend the native engine uses through BepInEx's own `dobby.dll`.
-- **dwgx/vrchat-il2cpp-re** — published research on VRChat's metadata encryption and Unity 6 layouts, used as a reference. No code copied.
-- **Íñigo Quílez** — a retired overlay in `MenuSkinModule` is a C# port of his domain-warping fbm shader ([iquilezles.org/articles/warp](https://iquilezles.org/articles/warp)). Dead code, kept credited.
-- **Reverse-engineering references** — a few modules document techniques observed in other VRChat tools, for maintainability only; no third-party code is copied there.
-- **Embedded media** — soundboard and spawn clips, panel artwork, and the *Bad Apple!!* soundtrack and frames (Team Shanghai Alice and the respective artists) are the property of their owners and are **not distributed** here. `badapple.wav` in particular must be supplied as **mono 16-bit PCM WAV** — this IL2CPP build has no MP3 decoder — or its `<EmbeddedResource>` line dropped, in which case the object show runs silently on its own clock.
+- **The native engine**: what talks to the game, the menu and the HUD, the link with the desktop app, the
+  loader, and the tooling that ports it to each VRChat build. It is closed.
+- **The mod's paid features.** The server delivers them to the accounts that have them.
+- **The media**: wallpapers, artwork, sounds and video the mod embeds.
+- **The pack**: the modded VRChat folder the desktop app downloads. It contains the game.
 
 ---
 
@@ -205,13 +88,18 @@ This project stands on other people's work. Attribution and licensing notes (see
 
 - **Unofficial.** This project is not affiliated with, endorsed by, or supported by VRChat Inc. "VRChat" and related marks belong to their owners.
 - **Modding may violate the VRChat Terms of Service.** Loading third-party code into the VRChat client can breach VRChat's ToS and could put your account at risk. Use it with that understanding; you are responsible for how you run it.
-- **Local-only and archival by intent.** The mod runs entirely on your own machine for preservation and quality-of-life purposes. It transmits nothing to other players in your instance — visualisations, movement and diagnostics are client-side only, and its network traffic is limited to the companion desktop client on loopback and the project's own API. It is not a tool for affecting other users' sessions, and must not be used as one.
-- **No warranty.** Provided as-is. VRChat updates its obfuscated IL2CPP runtime frequently; the compatibility fixes are best-effort and need updating when the game changes.
+- **Mostly local, not only local.** Most modules change only what you see. Some can be seen or heard by the other players in your instance when you switch them on: Hachimi Orbit, Chat Mimic and Voice Mimic, the object shows and Mark, the Soundboard, Player Grab, Box Drop, Infinite Portal and the `VR Spoof` identity switch. All of them are off until you turn them on.
+- **No warranty.** Provided as-is.
 
 ---
+
+## Contributing and security
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says what a pull request can and cannot change here.
+Security reports: [`SECURITY.md`](SECURITY.md).
 
 ## License
 
 Released under the [MIT License](LICENSE). © 2026 KaichiSama / Kawaii Studio.
 
-Third-party components and embedded media remain under their own licences — see [Credits & Third-party](#credits--third-party) and [`NOTICE`](NOTICE).
+Third-party components and media remain under their own licences — see [`NOTICE`](NOTICE).

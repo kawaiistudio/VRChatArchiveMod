@@ -23,6 +23,18 @@ Two consequences worth stating up front:
 
 ---
 
+## [SDK] — 2026-12-15 (custom-module SDK)
+
+### Added
+
+- `cpp/native/sdk`: the custom-module SDK of the shipped mod (API version 2): the guide, the API header
+  `vrca_module.h`, a complete example, and the sources of the 35 built-in menu modules.
+
+### Changed
+
+- README: the engine Kawaii Studio ships today is closed and is not built from this repository; `cpp/` is
+  the October 2026 snapshot.
+
 ## [Unreleased]
 
 ### Added — this repository becomes the open-source pack (2026-10-06)

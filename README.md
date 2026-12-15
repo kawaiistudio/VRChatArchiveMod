@@ -7,53 +7,53 @@
 <p align="center"><em>by <a href="https://kawaiistudio.org">Kawaii Studio</a> · <a href="https://vrchatarchive.org">vrchatarchive.org</a></em></p>
 
 <p align="center">
-  An <strong>open-source, local-only BepInEx 6 (IL2CPP) mod for VRChat</strong>: the original C# mod,
-  its native C++ rewrite, and the toolkit that keeps either one alive when VRChat updates.
+  The open side of the <strong>Kawaii Studio Mod for VRChat</strong>: the SDK to write your own modules,
+  the original C# mod, the first native C++ engine, and the toolkit that ports them when VRChat updates.
 </p>
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5aa0">
   <img alt="Open source" src="https://img.shields.io/badge/open%20source-yes-8143e6">
   <img alt="BepInEx 6 IL2CPP" src="https://img.shields.io/badge/BepInEx-6%20(IL2CPP)-512bd4">
-  <img alt="VRChat build 25686233 / Unity 6" src="https://img.shields.io/badge/VRChat%20build-25686233%20(Unity%206)-f0a000">
-  <img alt="Status: help wanted" src="https://img.shields.io/badge/status-help%20wanted-d7263d">
+  <img alt="Custom modules: C SDK" src="https://img.shields.io/badge/custom%20modules-C%20SDK-2ea44f">
+  <img alt="Open code: October 2026 snapshot, build 25686233" src="https://img.shields.io/badge/open%20code-build%2025686233%20(Oct%202026)-f0a000">
 </p>
 
 > **Unofficial** and **local-only**. Not affiliated with VRChat Inc. Loading third-party code into VRChat may violate its Terms of Service — see [Disclaimer](#disclaimer).
 
 ---
 
-## 🚨 We need your help
+## Where things stand (December 2026)
 
-**This mod is broken on the current VRChat build, and we cannot fix it alone.**
+- **The mod Kawaii Studio ships today is not built from this repository.** It runs on a newer version of
+  the native engine, and that engine is closed: it comes sealed, with the Kawaii Studio app.
+- **What is open here**: the SDK to write your own modules for the shipped mod, the original C# mod
+  (`src/`), the native engine as it was in October 2026 (`cpp/`), and the Unity 6 port kit
+  (`tools/pack-port/`).
+- **The status tables below describe that open code**, as observed in October 2026 on VRChat build
+  25686233. They do not describe the mod people install today.
 
-On **2 October 2026** VRChat shipped build **25686233** and moved the client from Unity 2022.3 to **Unity 6 (6000.0.67f1)**. That single update did three things at once: every il2cpp export got a fresh set of obfuscated names, the il2cpp struct layouts changed, and a long list of members the mod relied on were inlined, renamed or removed. The mod our community used every day stopped loading.
+### Write your own module
 
-Here is where things stand, honestly:
+A custom module is a small DLL that talks to the mod through one C header. It gets its own section in the
+Archive tab of the QuickMenu, its settings are saved with the mod's, and a module that crashes is
+switched off while the game keeps running. The Kawaii Studio app builds it for you (CUSTOM MODULES >
+NEW MODULE, then BUILD).
 
-- **The C# mod (`src/`)** — the original, with the in-game UI people love — loads again on Unity 6 after weeks of patching, but it runs on interop assemblies frozen on an older build. Every member Unity 6 inlined or VRChat renamed has to be worked around by hand, and many features are dead or half-working. The list is [below](#status-on-vrchat-build-25686233-unity-6).
-- **The C++ rewrite (`cpp/`)** boots natively — without Il2CppInterop and without the struct-layout patcher — resolves the obfuscated build on its own and registers 35 modules. But it is young: not everything is verified in-game, and its UI does not yet match the original.
-- **We are a very small team** maintaining a website, a desktop client, a server and this mod. We do not have the hours this port needs.
+- The guide: [`cpp/native/sdk/GUIDE.md`](cpp/native/sdk/GUIDE.md)
+- The API: [`cpp/native/sdk/SDK/vrca_module.h`](cpp/native/sdk/SDK/vrca_module.h)
+- A complete module to copy: [`cpp/native/sdk/example_module.c`](cpp/native/sdk/example_module.c)
+- 35 real ones, the mod's own menu sections: [`cpp/native/sdk/builtin/`](cpp/native/sdk/builtin)
 
-**If you know BepInEx 6 / IL2CPP internals, Unity 6, native hooking — or you simply know C# well and care about VRChat — please help us bring the old mod back.** Everything we learned is written down in this repository so you can start today instead of rediscovering it.
+A module is native code with the same rights as the game: only load one you have read or built yourself.
+The SDK needs the shipped mod (API version 2, mod 3.9.667 or newer); the October engine in `cpp/` does
+not load custom modules.
 
-### What would help most
+### Contributing
 
-| Area | What is needed | Start here |
-|---|---|---|
-| **Il2CppInterop on Unity 6** | Regenerating usable interop assemblies for build 25686233, or fixing the remaining icall / generic resolution failures (`GUIStyle.set_fontSize`, `List<T>`) so the C# HUD and player lists work again | [`docs/UNITY6-PORT.md`](docs/UNITY6-PORT.md) |
-| **Members that moved** | Finding the Unity 6 replacements for `VRCPlayerApi.get_isLocal / get_gameObject / get_displayName`, the Box Drop serializer seam, nameplates (now GPU-instanced) | [`docs/UNITY6-PORT.md`](docs/UNITY6-PORT.md) → *What remains broken* |
-| **The native engine** | Porting the remaining C# modules to `cpp/`, verifying each one in-game, and rebuilding the QuickMenu "wings" UI faithfully | [`cpp/README.md`](cpp/README.md) · [`docs/MODULES.md`](docs/MODULES.md) |
-| **Per-build tooling** | Making the il2cpp export remap and the struct-offset derivation fully automatic for the next VRChat build | [`tools/pack-port/README.md`](tools/pack-port/README.md) |
-| **Testing** | Running the witness test (the game with and without the plugin) on your machine and reporting `ErrorLog.log` | [Quick start](#quick-start-for-contributors) |
-
-### How to help
-
-1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md). It is short, and it explains why this repository cannot build in CI and how changes are verified instead.
-2. Pick an item above, or open an issue saying what you want to take on, so nobody duplicates work.
-3. Send a pull request: small, verified in-game, with the log lines that prove it. That is the whole review standard here.
-
-Questions, findings, half-finished experiments: open an issue. A negative result ("I tried X, it crashes because Y") is a contribution too — several are already recorded in the docs so nobody repeats them.
+Issues and pull requests are welcome on the open code and on the SDK examples. Read
+[`CONTRIBUTING.md`](CONTRIBUTING.md) first: it is short, and it explains why this repository cannot build
+in CI and how changes are verified instead.
 
 ---
 
@@ -66,7 +66,8 @@ Questions, findings, half-finished experiments: open an issue. A negative result
 | Path | What it is | State |
 |---|---|---|
 | `src/` | **The original C# mod** — a BepInEx 6 IL2CPP plugin, one feature per module, driven by the companion desktop client over loopback | Loads on Unity 6; many features broken |
-| `cpp/` | **The native rewrite** — a one-file BepInEx plugin (`cpp/loader`) that carries a native engine (`cpp/native`) talking to il2cpp directly | Boots, 35 modules registered; in progress |
+| `cpp/` | **The first native engine** — a one-file BepInEx plugin (`cpp/loader`) that carries a native engine (`cpp/native`) talking to il2cpp directly | October 2026 snapshot, 35 modules; the engine shipped today is closed |
+| `cpp/native/sdk/` | **The custom-module SDK** of the shipped mod — the guide, the API header, an example, and the sources of the 35 built-in menu modules | Current (API version 2) |
 | `tools/pack-port/` | **The Unity 6 port kit** — the il2cpp export remap for build 25686233, the `VRChatStructFix` patcher source, struct-layout notes, probes and diagnostics | Working; needs automation |
 | `tools/*.py` | Offline tools that bake the chatbox art assets | Working |
 | `docs/` | [`UNITY6-PORT.md`](docs/UNITY6-PORT.md) · [`LOADER-AND-PACK.md`](docs/LOADER-AND-PACK.md) · [`MODULES.md`](docs/MODULES.md) | — |
@@ -107,6 +108,7 @@ Everything below was observed in-game on this build. *Works* means verified; *br
 - **VRChat's binaries, BepInEx's compiled core and the generated interop assemblies** (`libs/`). They are Unity's, VRChat's and BepInEx's — not ours to redistribute. [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to produce `libs/` from your own install; [`docs/LOADER-AND-PACK.md`](docs/LOADER-AND-PACK.md) explains how to assemble a modded game folder.
 - **The embedded media** (`ressources/`): third-party audio, images and baked frames. Listed file by file in `CONTRIBUTING.md`; supply your own, or drop the matching `<EmbeddedResource>` lines.
 - **Two features of the private build: the plaintext-cache decryptor and the Dex patcher.** They are server-gated, paid features delivered to entitled accounts at runtime. They were removed from both code bases before publication; the call sites are stubbed and marked `[open-source build]`, and nothing else depends on them. Pull requests adding them back will be closed.
+- **The native engine Kawaii Studio ships today.** `cpp/` holds the engine as it was in October 2026; the current one is closed and comes sealed with the Kawaii Studio app. Only its custom-module SDK is published here.
 - **The pack itself** — the ~465 MB modded VRChat folder the desktop client downloads. It contains the game. The documentation describes its layout, its manifest and how to build an equivalent test folder locally.
 
 ---
@@ -251,7 +253,7 @@ This project stands on other people's work. Attribution and licensing notes (see
 - **Unofficial.** This project is not affiliated with, endorsed by, or supported by VRChat Inc. "VRChat" and related marks belong to their owners.
 - **Modding may violate the VRChat Terms of Service.** Loading third-party code into the VRChat client can breach VRChat's ToS and could put your account at risk. Use it with that understanding; you are responsible for how you run it.
 - **Local-only and archival by intent.** The mod runs entirely on your own machine for preservation and quality-of-life purposes. It transmits nothing to other players in your instance — visualisations, movement and diagnostics are client-side only, and its network traffic is limited to the companion desktop client on loopback and the project's own API. It is not a tool for affecting other users' sessions, and must not be used as one.
-- **No warranty.** Provided as-is. VRChat updates its obfuscated IL2CPP runtime frequently; the compatibility fixes are best-effort and will need updating when the game changes — which is exactly what this repository asks for help with.
+- **No warranty.** Provided as-is. VRChat updates its obfuscated IL2CPP runtime frequently; the compatibility fixes are best-effort and need updating when the game changes.
 
 ---
 

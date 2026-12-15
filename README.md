@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/logo.png" alt="Kawaii Studio" width="180">
+  <img src="docs/img/kawaii-studio-logo.webp" alt="Kawaii Studio" width="180">
 </p>
 
 <h1 align="center">Kawaii Studio Mod: open modules and SDK</h1>

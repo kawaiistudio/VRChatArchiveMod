@@ -1,4 +1,4 @@
 Images used by the README.
 
   logo.png          Kawaii Studio mark
-  mod-ingame.webp   the mod running in VRChat (roster, events, instance log, radar, QuickMenu)
+  kawaii-studio-mod.webp   the mod in VRChat (Quick Menu, players, avatars, events, instance log, radar)

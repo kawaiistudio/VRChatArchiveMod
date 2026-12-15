@@ -20,7 +20,7 @@
 > **Unofficial.** Not affiliated with VRChat Inc. Loading third-party code into VRChat may violate its Terms of Service — see [Disclaimer](#disclaimer).
 
 <p align="center">
-  <a href="https://kawaiistudio.org/#kawaii-studio-mod"><img src="docs/img/mod-ingame.webp" alt="The mod running in VRChat: instance roster, event feed, instance log, radar and the themed QuickMenu" width="100%"></a>
+  <a href="https://kawaiistudio.org/#kawaii-studio-mod"><img src="docs/img/kawaii-studio-mod.webp" alt="The Kawaii Studio Mod in VRChat: its Quick Menu, the players and avatars panels, the events feed, the instance log and the radar" width="100%"></a>
 </p>
 
 ---

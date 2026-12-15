@@ -45,7 +45,7 @@ Foundation modules — the plugin entry, lifecycle, configuration, IL2CPP safety
 - **MenuExclusiveModule** — makes the mod's IMGUI menu and VRChat's QuickMenu mutually exclusive, deactivating the QuickMenu canvas while the mod menu is open and restoring it exactly on close.
 - **VaAuth** — resolves how VA tag/favourite/soundboard writes authenticate (desktop-client loopback bridge, in-mod login, or none) and performs those authenticated HTTP calls.
 - **ModControlModule** — the polling HTTP control channel: the mod polls the client's LocalBridge on `127.0.0.1:8791`, sends its schema/settings/roster/events/Udon-manager payloads, and applies queued commands on the Unity main thread.
-- **Unity 6 adaptation layer** — `MissingTypeGuard`, `TokenShiftFix`, `MemberAlign`, `ProxyGuard`, `ObfuscatedClassFinder`, `Live` (`UsableType`), `LiveComponents`, and the managed `Mathf` shim: what keeps the mod alive on interop assemblies frozen on an older build. See [`UNITY6-PORT.md`](UNITY6-PORT.md) §4.
+- **Unity 6 adaptation layer** — `MissingTypeGuard`, `TokenShiftFix`, `MemberAlign`, `ProxyGuard`, `ObfuscatedClassFinder`, `Live` (`UsableType`), `LiveComponents`, and the managed `Mathf` shim: what keeps the mod alive on interop assemblies frozen on an older build.
 
 ### Favorites & Archive
 
@@ -112,7 +112,7 @@ Passive Udon observation, per-client Udon control, and defensive anti-crash and 
 
 Community player-tagging systems and native QuickMenu integration for acting on the player you have selected.
 
-- **VaTagsModule** — the VRChatArchive community player-tagging system: keeps a live instance roster, syncs styled tags keyed by VRChat user id from the site's authenticated `/api/va-tags` endpoint, draws animated nameplate plates, and powers the PLAYERS tab (teleport, clone/wear avatar, add/remove tags). *Nameplate plates have nothing to attach to on build 25686233 — see UNITY6-PORT.md.*
+- **VaTagsModule** — the VRChatArchive community player-tagging system: keeps a live instance roster, syncs styled tags keyed by VRChat user id from the site's authenticated `/api/va-tags` endpoint, draws animated nameplate plates, and powers the PLAYERS tab (teleport, clone/wear avatar, add/remove tags). *Nameplate plates have nothing to attach to on build 25686233.*
 - **FewTagsModule** — downloads the community FewTags user-tag database and renders each tagged user's tags as plates cloned from the game's own nameplate popup, filtering slurs locally before drawing. *(Derived from Fewdys's FewTags — see the README's Credits. Same nameplate caveat.)*
 - **UserMenuModule** — adds "Mod Features", "Clone Avatar", and "Copy Avatar Id" cards to VRChat's per-user QuickMenu page, plus an IMGUI submenu (orbit/sit/ring), all acting on the currently selected user.
 - **QuickMenuTabModule** — re-purposes VRChat's unused DevTools tab into a native "VRChat Archive" QuickMenu tab with cloned, Launchpad-styled button tiles, navigable sub-pages, and hand-built native-style sliders.
@@ -141,44 +141,7 @@ Read-only instrumentation used to reverse-engineer VRChat's obfuscated structure
 
 ---
 
-## The C++ engine (`cpp/`)
+## The native engine's modules
 
-Thirty-five modules are registered in `cpp/native/src/dllmain.cpp` (plus a one-second heartbeat that
-proves the frame pump is alive). Each is the native counterpart of the C# module of the same or similar
-name; where a C# description above applies, it applies here. **Only the items marked ✔ have been
-verified in-game on build 25686233**; everything else is ported and awaiting a tester.
-
-| Module | Counterpart / purpose | |
-|---|---|---|
-| `QuickMenuModule` | the QuickMenu integration — the mod's cards in VRChat's own menu (21 cards) | ✔ |
-| `WingsModule` | the PLAYERS / LOG panels on the QuickMenu wings (`WingPlayersModule`, `WingLogModule`); faithful port of the C# `PanelSkin` in progress | |
-| `ClickTpModule` | click-to-teleport | |
-| `VaTagsModule` | VRChat Archive player tags; drawn in the overlay since nameplates are GPU-instanced | |
-| `BridgeModule` | the client bridge — HTTP client of `127.0.0.1:8791`, schema + sync from the config registry | ✔ transport |
-| `MovementModule`, `FlyModule` | desktop movement and fly, through the recovered local player | ✔ fly |
-| `SelfHideModule` | hide your own avatar locally | |
-| `GravityModule` | self / world gravity, reversible | |
-| `GhostModule` | hold back the local player's network serializer (others see you frozen) | |
-| `FastSyncModule` | the `RequireFastRate` field on the serializer | |
-| `AntiCrashModule` | avatar component clamps, journaled | |
-| `OrbitModule`, `ObjectOrbitModule`, `RotatorModule`, `ElevatorModule`, `FloatObjectsModule` | self-only movement gags and prop manipulation (`OrbitModule`, `ObjectOrbitModule`, `PlayerRotatorModule`) | |
-| `AvatarModule` | avatar actions for the bridge (wear / clone by id, dump) | |
-| `MarkModule`, `BadAppleModule` | the object show and the chatbox show | |
-| `MimicModule` | voice / chat mimic (`VoiceMimicModule`, `ChatMimicModule`) | |
-| `PortalModule` | portal handling | |
-| `BackgroundsModule` | `VrcPlusBackgroundsModule` | |
-| `VideoUrlModule` | synced video URL injection | |
-| `BlockedByModule` | `BlockedByProbeModule` — who blocked me, asked once | |
-| `BoxDropModule` | the Box Drop gag — **seam gone on this build**, kept for the next one | |
-| `SoundboardModule` | the networked soundboard | |
-| `PhotonModule` | receive-side Photon observation and guard (`NetworkLogModule`, `PhotonGuardModule`) | |
-| `ForcePickupModule`, `ForceGrabModule` | pickup state and force-grab | |
-| `UdonModule` | the Udon manager and log (`UdonManagerModule`, `UdonLogModule`) — `_program` is a field here | |
-| `EspModule`, `GlowEspModule` | box ESP and `HighlightsFX` glow (`EspModule`, `HighlightEspModule`) | |
-| `UiDumpModule` | read-only Unity tree / named-object dumper (how a renamed class is found by where it is attached) | |
-| `TrueViewModule` | `TrueViewModule` | |
-
-Shared infrastructure (not modules): `il2cpp.cpp` (exports, classes, methods, fields), `recovery.cpp`
-(classes recovered by structure), `hooks.cpp` (dobby), `engine.cpp` (pump), `config.cpp` (registry),
-`player.cpp` (local player and roster), `world.cpp` (world/instance from the game's log), `http.cpp`,
-`screenui.cpp` (overlay text), `feed.cpp`, `log.cpp`, `obf_selftest.cpp`.
+The mod Kawaii Studio ships runs on a closed native engine. The source of 34 of its feature modules is
+in [`modules/`](../modules/README.md), with a line on what each one does.

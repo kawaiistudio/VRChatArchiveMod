@@ -23,6 +23,14 @@ Two consequences worth stating up front:
 
 ---
 
+## [Repository] — 2026-12-15
+
+### Removed
+
+- The October 2026 snapshot of the native engine (`cpp/native` sources, `cpp/loader`), the Unity 6 port
+  kit (`tools/pack-port`) and its two write-ups. The engine is closed; the repository now holds the
+  shipped mod's feature modules (`modules/`), its custom-module SDK and the original C# mod.
+
 ## [SDK] — 2026-12-15 (custom-module SDK)
 
 ### Added

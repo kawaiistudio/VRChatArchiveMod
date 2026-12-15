@@ -106,7 +106,7 @@ that the code looks up at runtime (`Core/AssetLoader.cs` and callers of
 | File | Size | Used by |
 |---|---|---|
 | `badapple.wav` | 9.2 MiB | `Core/BadAppleAudio.cs` — the object show's soundtrack, and its clock |
-| `tokens-1886.tsv.gz` | 3.4 MiB | `Core/TokenShiftFix.cs` — metadata token → member name table read out of the Il2CppInterop assemblies of the build they were generated for (`tools/pack-port/tokmap` produces it); lets the fix rebind by name when the tokens shift |
+| `tokens-1886.tsv.gz` | 3.4 MiB | `Core/TokenShiftFix.cs` — metadata token → member name table read out of the Il2CppInterop assemblies of the build they were generated for; lets the fix rebind by name when the tokens shift |
 | `spawn_darksquad.wav` | 2.1 MiB | `Modules/SpawnSoundModule.cs` — local spawn stinger |
 | `badapple_hd.frames.gz` | 1.9 MiB | `Modules/MarkModule.cs` — 64×48 object-art frames |
 | `spawn_te_op.wav` | 948 KiB | `Modules/SignatureSoundModule.cs` — one person's arrival clip; third-party music, supplied by the author |
@@ -221,9 +221,6 @@ like — see [Commits and pull requests](#commits-and-pull-requests).
 src/Plugin.cs            entry point — 1 file
 src/Core/                infrastructure — 76 files
 src/Modules/             one feature per file — 88 files
-cpp/native/              the native (C++) engine — 43 .cpp, 46 .hpp, one .vcxproj (see cpp/README.md)
-cpp/loader/              the one-file BepInEx loader that carries the engine
-tools/pack-port/         the Unity 6 port kit — 5 Python tools, the StructFix patcher, probes (see tools/pack-port/README.md)
 tools/*.py               3 offline tools for the chatbox art, no game dependency
 ```
 
